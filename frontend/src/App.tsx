@@ -140,7 +140,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           <div
             data-testid="backend-status"
             aria-live="polite"
-            className="text-[11px] px-2.5 py-1 rounded-lg border border-[#262626] bg-[#111111]"
+            className="sr-only"
           >
             {conn.status === "loading" && <span className="text-[#A1A1AA]">Checking backend...</span>}
             {conn.status === "connected" && (
