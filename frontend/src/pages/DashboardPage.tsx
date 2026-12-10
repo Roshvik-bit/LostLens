@@ -164,7 +164,7 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 space-y-5">
+    <main id="main-content" className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1D1D1D] pb-4">
         <div>
           <h1 className="text-lg font-medium tracking-tight text-[#F5F5F5]">
@@ -251,32 +251,35 @@ export function DashboardPage() {
             </div>
             <button
               type="button"
+              aria-label="Refresh active reports"
               onClick={() => void loadData()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#262626] bg-[#111111] px-2.5 py-1 text-xs text-[#A1A1AA] hover:bg-[#161616] hover:text-[#F5F5F5] transition"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#262626] bg-[#111111] px-2.5 py-1 text-xs text-[#A1A1AA] hover:bg-[#161616] hover:text-[#F5F5F5] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5]/70"
             >
-              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
               Refresh
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[180px]">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71717A]" />
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71717A]" aria-hidden="true" />
               <input
                 type="search"
+                aria-label="Filter active reports"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter by title, location, or category..."
                 className="w-full rounded-lg border border-[#262626] bg-[#111111] pl-8 pr-3 py-1.5 text-xs text-[#F5F5F5] placeholder-[#71717A] focus:border-[#52525B] focus:outline-none"
               />
             </div>
-            <div className="flex rounded-lg border border-[#262626] bg-[#111111] p-0.5 text-xs">
+            <div role="group" aria-label="Filter by report type" className="flex rounded-lg border border-[#262626] bg-[#111111] p-0.5 text-xs">
               {(["all", "lost", "found"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
+                  aria-pressed={typeFilter === t}
                   onClick={() => setTypeFilter(t)}
-                  className={`rounded-md px-2.5 py-1 capitalize transition ${
+                  className={`rounded-md px-2.5 py-1 capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5]/70 ${
                     typeFilter === t ? "bg-[#262626] text-[#F5F5F5]" : "text-[#71717A] hover:text-[#A1A1AA]"
                   }`}
                 >
@@ -383,6 +386,6 @@ export function DashboardPage() {
           </div>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

@@ -56,70 +56,80 @@ export function AppShell({ children }: { children?: ReactNode }) {
     };
   }, []);
 
+  const isActivePath = (path: string) =>
+    location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
+
   const navLinkClass = (path: string) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
-      location.pathname === path || (path !== "/" && location.pathname.startsWith(path))
+    `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5]/70 ${
+      isActivePath(path)
         ? "bg-[#161616] text-[#F5F5F5] border border-[#262626]"
         : "text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#111111]"
     }`;
 
   return (
     <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-[#F5F5F5] focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-[#050505]"
+      >
+        Skip to main content
+      </a>
       <header className="border-b border-[#1D1D1D] bg-[#090909] px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link to={user ? "/dashboard" : "/"} className="text-base font-semibold tracking-tight text-[#F5F5F5]">
+          <Link to={user ? "/dashboard" : "/"} className="text-base font-semibold tracking-tight text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5]/70 rounded">
             LostLens
           </Link>
           <span className="hidden md:inline text-xs text-[#71717A]">Lost less. Found faster.</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <nav className="flex flex-wrap items-center gap-1">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-1">
             {authStatus === "loading" ? null : user ? (
               <>
-                <Link to="/dashboard" className={navLinkClass("/dashboard")}>
-                  <LayoutDashboard className="h-3.5 w-3.5" /> Dashboard
+                <Link to="/dashboard" aria-current={isActivePath("/dashboard") ? "page" : undefined} className={navLinkClass("/dashboard")}>
+                  <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" /> Dashboard
                 </Link>
-                <Link to="/browse/lost" className={navLinkClass("/browse/lost")}>
-                  <Search className="h-3.5 w-3.5" /> Lost
+                <Link to="/browse/lost" aria-current={isActivePath("/browse/lost") ? "page" : undefined} className={navLinkClass("/browse/lost")}>
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" /> Lost
                 </Link>
-                <Link to="/browse/found" className={navLinkClass("/browse/found")}>
-                  <Search className="h-3.5 w-3.5" /> Found
+                <Link to="/browse/found" aria-current={isActivePath("/browse/found") ? "page" : undefined} className={navLinkClass("/browse/found")}>
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" /> Found
                 </Link>
-                <Link to="/my-reports" className={navLinkClass("/my-reports")}>
-                  <FileText className="h-3.5 w-3.5" /> My Reports
+                <Link to="/my-reports" aria-current={isActivePath("/my-reports") ? "page" : undefined} className={navLinkClass("/my-reports")}>
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" /> My Reports
                 </Link>
-                <Link to="/claims" className={navLinkClass("/claims")}>
-                  <ShieldCheck className="h-3.5 w-3.5" /> Claims
+                <Link to="/claims" aria-current={isActivePath("/claims") ? "page" : undefined} className={navLinkClass("/claims")}>
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Claims
                 </Link>
-                <Link to="/recovery" className={navLinkClass("/recovery")}>
-                  <PackageCheck className="h-3.5 w-3.5" /> Recovery
+                <Link to="/recovery" aria-current={isActivePath("/recovery") ? "page" : undefined} className={navLinkClass("/recovery")}>
+                  <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" /> Recovery
                 </Link>
-                <Link to="/notifications" className={navLinkClass("/notifications")}>
-                  <Bell className="h-3.5 w-3.5" /> Alerts
+                <Link to="/notifications" aria-current={isActivePath("/notifications") ? "page" : undefined} className={navLinkClass("/notifications")}>
+                  <Bell className="h-3.5 w-3.5" aria-hidden="true" /> Alerts
                 </Link>
                 {(user.role === "campus_admin" || user.role === "platform_admin") && (
                   <>
-                    <Link to="/admin/claims" className={navLinkClass("/admin/claims")}>
+                    <Link to="/admin/claims" aria-current={isActivePath("/admin/claims") ? "page" : undefined} className={navLinkClass("/admin/claims")}>
                       Admin Claims
                     </Link>
-                    <Link to="/admin/recovery" className={navLinkClass("/admin/recovery")}>
+                    <Link to="/admin/recovery" aria-current={isActivePath("/admin/recovery") ? "page" : undefined} className={navLinkClass("/admin/recovery")}>
                       Admin Recovery
                     </Link>
                   </>
                 )}
-                <Link to="/profile" className={navLinkClass("/profile")}>
-                  <UserIcon className="h-3.5 w-3.5" /> {user.full_name}
+                <Link to="/profile" aria-current={isActivePath("/profile") ? "page" : undefined} className={navLinkClass("/profile")}>
+                  <UserIcon className="h-3.5 w-3.5" aria-hidden="true" /> {user.full_name}
                 </Link>
               </>
             ) : (
               <>
-                <Link to="/login" className={navLinkClass("/login")}>
+                <Link to="/login" aria-current={isActivePath("/login") ? "page" : undefined} className={navLinkClass("/login")}>
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-lg bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#050505] hover:bg-[#E5E5E5] transition"
+                  aria-current={isActivePath("/register") ? "page" : undefined}
+                  className="rounded-lg bg-[#F5F5F5] px-3 py-1.5 text-xs font-medium text-[#050505] hover:bg-[#E5E5E5] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F5]/70"
                 >
                   Register
                 </Link>
@@ -129,6 +139,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
           <div
             data-testid="backend-status"
+            aria-live="polite"
             className="text-[11px] px-2.5 py-1 rounded-lg border border-[#262626] bg-[#111111]"
           >
             {conn.status === "loading" && <span className="text-[#A1A1AA]">Checking backend...</span>}

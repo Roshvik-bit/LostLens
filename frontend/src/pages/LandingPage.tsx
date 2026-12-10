@@ -41,7 +41,7 @@ export function LandingPage() {
   }
 
   return (
-    <main className="flex-1 bg-[#050505] text-[#F5F5F5]">
+    <main id="main-content" className="flex-1 bg-[#050505] text-[#F5F5F5]">
       <section className="relative overflow-hidden border-b border-[#1D1D1D]">
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-40">
           <div className="h-[420px] w-[420px] rounded-full border border-[#1D1D1D] animate-pulse" />

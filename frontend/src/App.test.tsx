@@ -565,4 +565,92 @@ describe("LostLens Stage 2 Frontend", () => {
       expect(window.location.pathname).toBe("/");
     });
   });
+
+  it("provides accessible landmarks, skip link, aria-current, and dashboard filter controls", async () => {
+    const now = new Date().toISOString();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.endsWith("/auth/me")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              id: "u1",
+              email: "alex@campus.edu",
+              full_name: "Alex Rivera",
+              role: "student",
+              campus_id: "north",
+              status: "active",
+              email_verified: true,
+              created_at: now,
+            }),
+          });
+        }
+        if (url.includes("/reports/lost")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              items: [
+                {
+                  id: "l1",
+                  title: "Matte Laptop Sleeve",
+                  category: "electronics",
+                  status: "open",
+                  last_seen_location: "Library 2F",
+                  created_at: now,
+                  is_owner: true,
+                },
+              ],
+              total: 1,
+              page: 1,
+              page_size: 30,
+            }),
+          });
+        }
+        if (url.includes("/reports/found")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              items: [
+                {
+                  id: "f1",
+                  title: "Canvas Backpack",
+                  category: "bags_backpacks",
+                  status: "available",
+                  found_location: "Science Hall",
+                  created_at: now,
+                  is_owner: false,
+                },
+              ],
+              total: 1,
+              page: 1,
+              page_size: 30,
+            }),
+          });
+        }
+        if (url.endsWith("/claims") || url.endsWith("/recovery")) {
+          return Promise.resolve({ ok: true, json: async () => [] });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ status: "ok", service: "LostLens API", version: "0.1.0", environment: "development" }),
+        });
+      })
+    );
+
+    window.history.pushState({}, "", "/dashboard");
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main-content");
+      expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Dashboard/i })).toHaveAttribute("aria-current", "page");
+      expect(screen.getByRole("searchbox", { name: "Filter active reports" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "lost" })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "lost" }));
+    expect(screen.getByRole("button", { name: "lost" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Matte Laptop Sleeve")).toBeInTheDocument();
+    expect(screen.queryByText("Canvas Backpack")).not.toBeInTheDocument();
+  });
 });

@@ -86,6 +86,52 @@ async def _hydrate_case(db: AsyncSession, case: RecoveryCase) -> RecoveryCasePub
     return data
 
 
+async def _hydrate_cases_batch(db: AsyncSession, cases: list[RecoveryCase]) -> list[RecoveryCasePublic]:
+    if not cases:
+        return []
+    case_ids = [c.id for c in cases]
+    arrs = (
+        await db.execute(
+            select(RecoveryArrangement)
+            .where(RecoveryArrangement.recovery_case_id.in_(case_ids))
+            .order_by(RecoveryArrangement.created_at.asc())
+        )
+    ).scalars().all()
+    confs = (
+        await db.execute(
+            select(HandoverConfirmation)
+            .where(HandoverConfirmation.recovery_case_id.in_(case_ids))
+            .order_by(HandoverConfirmation.confirmed_at.asc())
+        )
+    ).scalars().all()
+    events = (
+        await db.execute(
+            select(RecoveryEvent)
+            .where(RecoveryEvent.recovery_case_id.in_(case_ids))
+            .order_by(RecoveryEvent.created_at.asc())
+        )
+    ).scalars().all()
+
+    arr_map: dict[UUID, list[RecoveryArrangementPublic]] = {}
+    for a in arrs:
+        arr_map.setdefault(a.recovery_case_id, []).append(RecoveryArrangementPublic.model_validate(a))
+    conf_map: dict[UUID, list[HandoverConfirmationPublic]] = {}
+    for c in confs:
+        conf_map.setdefault(c.recovery_case_id, []).append(HandoverConfirmationPublic.model_validate(c))
+    event_map: dict[UUID, list[RecoveryEventPublic]] = {}
+    for e in events:
+        event_map.setdefault(e.recovery_case_id, []).append(RecoveryEventPublic.model_validate(e))
+
+    out: list[RecoveryCasePublic] = []
+    for case in cases:
+        data = RecoveryCasePublic.model_validate(case)
+        data.arrangements = arr_map.get(case.id, [])
+        data.confirmations = conf_map.get(case.id, [])
+        data.events = event_map.get(case.id, [])
+        out.append(data)
+    return out
+
+
 def _notify_participants(
     db: AsyncSession,
     case: RecoveryCase,
@@ -258,7 +304,7 @@ async def list_my_recoveries(
         .where(or_(RecoveryCase.claimant_id == current_user.id, RecoveryCase.finder_id == current_user.id))
         .order_by(RecoveryCase.created_at.desc())
     )
-    return [await _hydrate_case(db, c) for c in res.scalars().all()]
+    return await _hydrate_cases_batch(db, list(res.scalars().all()))
 
 
 @router.get("/recovery/{recovery_id}", response_model=RecoveryCasePublic)
@@ -648,4 +694,4 @@ async def admin_list_recoveries(
         stmt = stmt.where(RecoveryCase.status == status_filter)
 
     rows = (await db.execute(stmt.order_by(RecoveryCase.created_at.desc()))).scalars().all()
-    return [await _hydrate_case(db, c) for c in rows]
+    return await _hydrate_cases_batch(db, list(rows))
