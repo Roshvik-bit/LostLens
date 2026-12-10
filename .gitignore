@@ -16,8 +16,11 @@ frontend/.vite/
 .env.*.local
 *.pem
 *.key
+.vercel/
 
 # Databases & Logs
 *.db
 *.sqlite3
 *.log
+.vercel
+.env*
