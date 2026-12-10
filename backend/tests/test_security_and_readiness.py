@@ -16,6 +16,7 @@ def test_security_headers_present() -> None:
     assert res.headers.get("X-Content-Type-Options") == "nosniff"
     assert res.headers.get("X-Frame-Options") == "DENY"
     assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+    assert res.headers.get("Permissions-Policy") == "camera=(), microphone=(), geolocation=()"
 
 
 def test_production_settings_reject_insecure_jwt_and_wildcard_cors() -> None:

@@ -2,6 +2,8 @@
 
 **Lost less. Found faster.**
 
+- **Live Deployment:** https://lost-lens-mauve.vercel.app
+
 LostLens is an AI-powered Lost & Found intelligence platform designed for **college campuses** (and extensible to larger public venues). It combines multimodal computer vision, semantic embeddings, multi-signal matching, private ownership verification, and coordinated item handover to reconnect lost belongings with their rightful owners.
 
 ---

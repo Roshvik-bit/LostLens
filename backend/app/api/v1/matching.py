@@ -147,13 +147,17 @@ async def list_report_matches(
         .all()
     )
 
+    cand_ids = [m.found_report_id if opp_type == "found" else m.lost_report_id for m in rows]
+    cand_map: dict[UUID, LostReport | FoundReport] = {}
+    if cand_ids:
+        cand_model = FoundReport if opp_type == "found" else LostReport
+        cand_rows = (await db.execute(select(cand_model).where(cand_model.id.in_(cand_ids)))).scalars().all()
+        cand_map = {c.id: c for c in cand_rows}
+
     items: list[MatchCandidatePublic] = []
     for m in rows:
-        if opp_type == "found":
-            cand = (await db.execute(select(FoundReport).where(FoundReport.id == m.found_report_id))).scalar_one_or_none()
-        else:
-            cand = (await db.execute(select(LostReport).where(LostReport.id == m.lost_report_id))).scalar_one_or_none()
-        items.append(_build_match_public(m, candidate_report=cand, candidate_type=opp_type))
+        cid = m.found_report_id if opp_type == "found" else m.lost_report_id
+        items.append(_build_match_public(m, candidate_report=cand_map.get(cid), candidate_type=opp_type))
 
     return PaginatedMatchesResponse(items=items, total=total, page=page, page_size=page_size)
 

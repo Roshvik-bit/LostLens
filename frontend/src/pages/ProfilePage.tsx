@@ -30,7 +30,7 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6">
+    <main id="main-content" className="flex-1 flex items-center justify-center p-6">
       <div className="w-full max-w-lg rounded-xl border border-[#262626] bg-[#090909] p-8 shadow-xl space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -98,6 +98,6 @@ export function ProfilePage() {
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

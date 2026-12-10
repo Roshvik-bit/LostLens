@@ -42,6 +42,7 @@ export function MonochromeRadarChart({ data }: { data: CategoryMetric[] }) {
   return (
     <div className="flex flex-col items-center">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[240px]" role="img" aria-label="Category analytics radar chart">
+        <title>Category analytics radar chart comparing lost and found reports</title>
         {rings.map((ring) => {
           const pts = data
             .map((_, i) => {
@@ -126,6 +127,7 @@ export function MonochromeDonutChart({
       <div className="flex items-center gap-4">
         <div className="relative h-28 w-28 shrink-0">
           <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90" role="img" aria-label={title}>
+            <title>{title}</title>
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1A1A1A" strokeWidth={strokeWidth} />
             {nonZero.map((seg, idx) => {
               const dash = (seg.value / total) * circumference;

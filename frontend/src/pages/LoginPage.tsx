@@ -63,7 +63,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6">
+    <main id="main-content" className="flex-1 flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-xl border border-[#262626] bg-[#090909] p-8 shadow-xl">
         <h1 className="text-2xl font-semibold text-[#F5F5F5]">Sign in to LostLens</h1>
         <p className="mt-1 text-sm text-[#71717A]">Lost less. Found faster.</p>
@@ -120,6 +120,6 @@ export function LoginPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

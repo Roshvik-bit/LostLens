@@ -653,4 +653,34 @@ describe("LostLens Stage 2 Frontend", () => {
     expect(screen.getByText("Matte Laptop Sleeve")).toBeInTheDocument();
     expect(screen.queryByText("Canvas Backpack")).not.toBeInTheDocument();
   });
+
+  it("supports Explore How It Works smooth scroll and main landmark on auth routes", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.endsWith("/auth/me")) {
+          return Promise.resolve({ ok: false, status: 401, json: async () => ({ detail: "Unauthorized" }) });
+        }
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ status: "ok", service: "LostLens API", version: "0.1.0", environment: "development" }),
+        });
+      })
+    );
+
+    const scrollMock = vi.fn();
+    Element.prototype.scrollIntoView = scrollMock;
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Explore How It Works/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Explore How It Works/i }));
+    expect(scrollMock).toHaveBeenCalledWith({ behavior: "smooth" });
+
+    fireEvent.click(screen.getByRole("link", { name: "Login" }));
+    await waitFor(() => {
+      expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+    });
+  });
 });
